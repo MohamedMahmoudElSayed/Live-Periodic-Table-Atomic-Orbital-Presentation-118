@@ -24,6 +24,12 @@ The intended entry point is:
 index.html
 ```
 
+
+## Run the App Directly 
+
+https://mohamedmahmoudelsayed.github.io/Live-Periodic-Table-Atomic-Orbital-Presentation-118/
+
+
 Once the complete source has been restored, open `index.html` in a modern browser. Some styling and fonts are loaded from external CDNs, so an internet connection may be required. Offline operation has not been verified.
 
 ## Keyboard and Interaction Controls
