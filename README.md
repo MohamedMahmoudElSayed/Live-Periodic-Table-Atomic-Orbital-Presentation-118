@@ -1,143 +1,87 @@
 # Live Periodic Table & Atomic Orbital Presentation
 
-An interactive educational presentation combining a periodic table of 118 elements, electron configurations, atomic properties, and 3D atomic-orbital visualizations.
+An interactive educational presentation exploring the 118 chemical elements, electron configurations, atomic properties, and illustrative 3D orbital visualizations. The project also includes a geochemistry and industrial-minerals quality-control (QC) reference layer.
 
-Overview
+> **Project status: Repair required.** The current `index.html` committed to the repository is incomplete and must not be treated as a working release. The original complete HTML source is the required source of truth for restoration.
 
-The presentation explores atomic structure through an interactive periodic table and a live electron-building experience. Users can select elements, inspect their electron configurations and physical properties, and explore illustrative s, p, d, and f orbital visualizations.
+## Features
 
-It also includes a specialized ZME Quality Control (QC) reference layer connecting selected elements with industrial-minerals chemical analysis and quality-control indicators.
+- Interactive periodic table covering elements 1–118.
+- Element selection and atomic-property panels.
+- Electron configurations and shell/subshell occupancy.
+- Illustrative s, p, d, and f orbital visualizations.
+- Animated electron-building sequence with playback controls.
+- Geochemical analytical-suite filters and ZME QC reference highlights.
+- Responsive presentation layout.
 
-Features
+Feature descriptions reflect the intended presentation. They do not certify that the currently committed, incomplete entry-point file executes correctly.
 
-1. Interactive Periodic Table
+## Getting Started
 
-- Coverage of elements 1–118.
-- Select individual elements to display their information.
-- Element classification by periodic-table block and category.
-- Atomic and physical property information.
+The intended entry point is:
 
-2. Atomic Structure and Electron Configuration
+```text
+index.html
+```
 
-- Electron configurations in abbreviated and full notation.
-- Electron-shell breakdown (K–Q).
-- Subshell occupancy visualization.
-- Aufbau-principle educational representation.
-- Selected electron-configuration exceptions.
+Once the complete source has been restored, open `index.html` in a modern browser. Some styling and fonts are loaded from external CDNs, so an internet connection may be required. Offline operation has not been verified.
 
-3. 3D Atomic Orbital Visualization
+## Keyboard and Interaction Controls
 
-Explore the four principal orbital families:
+The presentation source includes keyboard shortcuts and interactive controls. Exact behavior must be confirmed by browser testing after restoration. Do not rely on this section as an acceptance record for the current repository state.
 
-- s orbitals
-- p orbitals
-- d orbitals
-- f orbitals
+## ZME Geochemistry and QC Reference
 
-The presentation includes an interactive 3D visualization with mouse-based rotation.
+The presentation highlights nine elements relevant to geochemical and industrial-minerals discussions:
 
-4. Live Electron-Building Presentation
+| Element | Symbol |
+|---|---|
+| Carbon | C |
+| Magnesium | Mg |
+| Aluminium | Al |
+| Silicon | Si |
+| Sulfur | S |
+| Calcium | Ca |
+| Titanium | Ti |
+| Iron | Fe |
+| Barium | Ba |
 
-- Animated electron-building sequence.
-- Play and reset controls.
-- Adjustable playback speed: 0.5×, 1×, 2× and 4×.
-- Element selection and step-by-step navigation.
+Elemental concentrations or oxide-equivalent results alone do not establish mineral identity, mineral phase, brightness, or product quality. Laboratory decisions require suitable validated methods, mineralogical evidence where appropriate, and direct physical testing against defined specifications.
 
-5. ZME Quality Control Reference
+## Scientific Scope and Limitations
 
-The ZME QC layer highlights nine elements relevant to industrial-minerals analysis:
+This is an educational visualization project, not a validated scientific database or operational laboratory QC system.
 
-Element| Symbol
-Carbon| C
-Magnesium| Mg
-Aluminium| Al
-Silicon| Si
-Sulfur| S
-Calcium| Ca
-Titanium| Ti
-Iron| Fe
-Barium| Ba
-
-The presentation connects these elements with chemical composition and potential industrial-minerals QC applications.
-
-Important: Elemental or oxide-equivalent concentrations alone do not establish mineral identity, mineral phase, brightness, or product quality. Appropriate analytical methods and direct physical testing are required for actual laboratory decisions.
-
-User Controls
-
-Action| Control
-Select an element| Click its periodic-table tile
-Start or pause live building| Space
-Move to the previous element/step| Left Arrow
-Move to the next element/step| Right Arrow
-Toggle ZME QC highlighting| Z
-Start the animation| Play Live Build
-Restart the presentation| Reset
-Adjust animation speed| 0.5× / 1× / 2× / 4×
-Rotate the 3D orbital| Drag with the mouse
-
-Getting Started
-
-The project is distributed as a standalone HTML presentation.
-
-1. Download or clone this repository.
-2. Locate the HTML presentation file.
-3. Open it in a modern web browser.
-4. Select an element or start the live electron-building presentation.
-
-No application installation is required for basic use.
-
-Note: External resources used by the presentation may require an internet connection. Fully offline operation has not yet been established.
-
-Project Structure
-
-Live-Periodic-Table-Atomic-Orbital-Presentation-118/
-│
-├── README.md
-└── Live Periodic Table & Atomic Orbital Presentation.html
-
-For GitHub Pages deployment, the HTML file can be renamed to "index.html" so it becomes the repository's default website entry point.
-
-Scientific Scope and Limitations
-
-This project is an educational visualization and presentation prototype.
-
-- Orbital graphics should be treated as illustrative unless independently validated against the relevant quantum-mechanical probability-density calculations.
-- Electron configurations and atomic-property values require authoritative scientific references and independent verification.
+- Orbital graphics must be treated as illustrative unless independently validated against appropriate quantum-mechanical probability-density calculations.
+- Electron configurations and atomic-property values require verification against authoritative scientific references.
 - Predicted values must be distinguished from experimentally established values.
-- ZME QC indicators are educational references, not substitutes for validated laboratory methods, mineralogical identification, or product-release specifications.
+- Chemical composition must not be used as a substitute for mineralogical identification or direct product-quality measurements.
+- The project has not yet passed a complete browser, accessibility, performance, or scientific-validation acceptance process.
 
-The project should not be treated as a validated scientific database or an operational laboratory QC system.
+## Repository Structure
 
-Future Development
+```text
+Live-Periodic-Table-Atomic-Orbital-Presentation-118/
+├── README.md
+└── index.html
+```
 
-Potential development priorities include:
+## Repair and Validation Roadmap
 
-1. Scientific validation of all 118 element records.
-2. Verification of ground-state electron configurations.
-3. Quantum-mechanical orbital calculations using radial wavefunctions and spherical harmonics.
-4. Referenced atomic-property master dataset.
-5. Improved accessibility and mobile interaction.
-6. Browser compatibility and performance testing.
-7. Offline support and deployment validation.
-8. Expanded industrial-minerals QC reference database.
+1. Restore the complete original HTML source without content loss.
+2. Confirm that the file begins with a valid HTML doctype and contains no Markdown code fences.
+3. Verify the full document structure and JavaScript syntax.
+4. Confirm the 118-element data records and key interactive controls.
+5. Test desktop and mobile browser behavior.
+6. Check keyboard accessibility, reduced-motion behavior, and runtime errors.
+7. Verify GitHub Pages deployment only after the preceding checks pass.
+8. Add automated validation and a license after the project owner decides the applicable license.
 
-Intended Applications
+## License
 
-- Chemistry and atomic-structure education.
-- Periodic-table exploration.
-- Electron-configuration demonstrations.
-- Atomic-orbital visualization.
-- Introductory mineral chemistry and industrial-minerals QC education.
-
-Project Status
-
-Status: Educational prototype — scientific validation and technical improvements remain outstanding.
-
-License
-
-No open-source license has been specified yet. All rights remain with the respective rights holders unless a license is added to this repository.
+No open-source license has been specified. Unless and until a license is added, no additional reuse permissions are granted by this repository.
 
 ---
 
-Live Periodic Table & Atomic Orbital Presentation
-Explore the elements. Understand atomic structure. Connect chemistry with industrial minerals.
+**From Ore to Knowledge**  
+*Explore the elements. Understand atomic structure. Connect chemistry with industrial minerals.*
