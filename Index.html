@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Periodic Table & Atomic Orbital Presentation (1–118)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            space: '#08090d',
+            panel: '#0e1118',
+            slateMuted: '#181b24',
+            orbS: '#f5b942',
+            orbP: '#f46b78',
+            orbD: '#3b82f6',
+            orbF: '#14b8a6',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --active-color: #f46b78;
+      --active-rgb: 244, 107, 120;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #08090d;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    /* Ambient dynamic background glow */
+    .stage-ambient {
+      background: radial-gradient(
+        circle at 50% 42%,
+        rgba(var(--active-rgb), 0.18) 0%,
+        rgba(var(--active-rgb), 0.06) 36%,
+        rgba(8, 9, 13, 0) 72%
+      );
+      transition: background 0.55s ease;
+    }
+
+    /* Subtle scientific grid overlay */
+    .science-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #08090d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2433;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Periodic Table Grid */
+    .pt-grid {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    @media (min-width: 768px) {
+      .pt-grid {
+        gap: 4px;
+      }
+    }
+
+    .pt-tile {
+      aspect-ratio: 1 / 1.04;
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.25s ease,
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease,
+                  color 0.25s ease;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .pt-tile:hover {
+      transform: scale(1.18);
+      z-index: 20;
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .pt-tile.unreached {
+      background-color: #181b24;
+      color: #5b6782;
+      border-color: rgba(255, 255, 255, 0.045);
+    }
+
+    .pt-tile.reached-s {
+      background-color: #f5b942;
+      color: #08090d;
+      font-weight: 700;
+    }
+    .pt-tile.reached-p {
+      background-color: #f46b78;
+      color: #08090d;
+      font-weight: 700;
+    }
+    .pt-tile.reached-d {
+      background-color: #3b82f6;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .pt-tile.reached-f {
+      background-color: #14b8a6;
+      color: #051211;
+      font-weight: 700;
+    }
+
+    /* Active element tile highlight */
+    .pt-tile.active-tile {
+      transform: scale(1.16);
+      z-index: 25;
+      box-shadow: 0 0 0 2px #ffffff, 0 0 18px rgba(var(--active-rgb), 0.95);
+      animation: tilePulse 2s infinite ease-in-out;
+    }
+
+    @keyframes tilePulse {
+      0%, 100% {
+        box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(var(--active-rgb), 0.85);
+      }
+      50% {
+        box-shadow: 0 0 0 2.5px #ffffff, 0 0 24px rgba(var(--active-rgb), 1);
+      }
+    }
+
+    /* ZME Industrial Mineral Highlight Pulsing Gold/White Indicator Ring */
+    .pt-tile.zme-highlight::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background-color: #fef08a;
+      box-shadow: 0 0 6px #ffffff, 0 0 10px #f5b942;
+    }
+
+    .pt-tile.zme-highlight {
+      animation: zmePulse 1.8s infinite ease-in-out;
+      z-index: 15;
+    }
+
+    .pt-tile.zme-highlight.active-tile {
+      animation: tilePulse 2s infinite ease-in-out;
+      z-index: 25;
+    }
+
+    @keyframes zmePulse {
+      0%, 100% {
+        box-shadow: 0 0 0 1.5px rgba(254, 240, 138, 0.9), 0 0 8px rgba(245, 185, 66, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 0 2px #ffffff, 0 0 15px rgba(245, 185, 66, 0.95);
+      }
+    }
+
+    /* Custom Range Scrubber */
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].scrubber::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #181b24;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: var(--active-color);
+      border: 2px solid #ffffff;
+      margin-top: -6px;
+      box-shadow: 0 0 12px rgba(var(--active-rgb), 0.9);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    /* Smooth glass card */
+    .glass-card {
+      background: rgba(14, 17, 24, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-white/20 selection:text-white">
+
+  <!-- Top Navigation / Legend Header -->
+  <header class="w-full border-b border-white/[0.06] bg-[#08090d]/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-[1520px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-white/[0.05] border border-white/10 shadow-inner">
+          <span id="headerOrbDot" class="w-3.5 h-3.5 rounded-full transition-all duration-300" style="background-color: #f46b78; box-shadow: 0 0 12px #f46b78;"></span>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">
+            Periodic Orbital Build <span class="text-slate-400 font-normal hidden sm:inline">| 118 Elements Live Presentation</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 leading-tight">Spherical Harmonic Y<sub class="text-[9px]">l</sub><sup class="text-[9px]">m</sup> Subshell &amp; Atomic Properties Visualizer</p>
+        </div>
+      </div>
+
+      <!-- Orbital Block Legend Pills -->
+      <div class="flex items-center gap-2 sm:gap-3 text-xs font-medium">
+        <button onclick="jumpToBlock('s')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] transition" title="Jump to s-block example (Ca)">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#f5b942] shadow-[0_0_8px_#f5b942]"></span>
+          <span class="text-slate-200">s-orbital</span>
+        </button>
+        <button onclick="jumpToBlock('p')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] transition" title="Jump to p-block example (Al)">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#f46b78] shadow-[0_0_8px_#f46b78]"></span>
+          <span class="text-slate-200">p-orbital</span>
+        </button>
+        <button onclick="jumpToBlock('d')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] transition" title="Jump to d-block example (Fe)">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6] shadow-[0_0_8px_#3b82f6]"></span>
+          <span class="text-slate-200">d-orbital</span>
+        </button>
+        <button onclick="jumpToBlock('f')" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.06] transition" title="Jump to f-block example (Nd)">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#14b8a6] shadow-[0_0_8px_#14b8a6]"></span>
+          <span class="text-slate-200">f-orbital</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Left/Center Presentation Stage + Right Atomic Telemetry & Chemistry Panel -->
+  <main class="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT COLUMN (7 cols on lg): Orbital Motion Stage + Playback Controls + 118-Element Periodic Table -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Centerpiece Orbital Presentation Card -->
+      <div class="relative rounded-2xl border border-white/[0.08] bg-[#08090d] stage-ambient science-grid overflow-hidden shadow-2xl">
+
+        <!-- Subtle top progress bar -->
+        <div class="w-full h-1 bg-white/[0.04]">
+          <div id="topProgressBar" class="h-full transition-all duration-300" style="width: 11%; background-color: #f46b78;"></div>
+        </div>
+
+        <!-- 1. Top HUD Header: Subtitle, Atomic Number, Large Symbol, Element Name & Badges -->
+        <div class="pt-5 pb-1 px-4 text-center relative z-10 select-none">
+          <p class="text-[11px] sm:text-xs font-medium tracking-wider text-slate-400/90 lowercase">
+            the orbital of the last electron added
+          </p>
+          <div id="stageAtomicNumber" class="mt-1.5 text-lg sm:text-xl font-bold font-mono tracking-tight transition-colors duration-300" style="color: #f46b78;">
+            13
+          </div>
+          <h2 id="stageSymbol" class="text-6xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white leading-none my-0.5 drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+            Al
+          </h2>
+          <div id="stageName" class="text-xs sm:text-sm font-semibold tracking-[0.26em] text-slate-200 uppercase mt-1">
+            ALUMINIUM
+          </div>
+
+          <!-- Subtle Category/Block Badge & ZME QC Badge -->
+          <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
+            <span id="hudBlockCategoryBadge" class="text-[10px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-white/[0.05] text-slate-300 border border-white/10">
+              p-block · Post-transition metal
+            </span>
+            <span id="hudZmeBadge" class="text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/40 shadow-[0_0_12px_rgba(245,185,66,0.2)]">
+              ★ ZME QC · Al₂O₃
+            </span>
+          </div>
+        </div>
+
+        <!-- 2. Central 3D Volumetric Orbital Canvas -->
+        <div id="canvasContainer" class="relative w-full h-[250px] sm:h-[300px] md:h-[330px] flex items-center justify-center cursor-grab active:cursor-grabbing">
+          <canvas id="orbitalCanvas" class="w-full h-full block"></canvas>
+
+          <!-- Interactive orbital orientation & drag hint pill -->
+          <div class="absolute top-2 left-3 text-[10px] font-mono text-slate-400/80 pointer-events-none bg-black/35 px-2 py-0.5 rounded-full border border-white/5">
+            <span id="hudHarmonicLabel">3pₓ orbital (l=1, m=±1)</span>
+          </div>
+          <div class="absolute top-2 right-3 text-[10px] text-slate-500/85 pointer-events-none hidden sm:flex items-center gap-1 bg-black/35 px-2 py-0.5 rounded-full border border-white/5">
+            <span>Drag to rotate 3D orbital</span>
+          </div>
+        </div>
+
+        <!-- 3. Flanking Telemetry Row (Bottom-Left Subshell & Bottom-Right Atomic Radius Scale 25–275 pm) -->
+        <div class="px-5 sm:px-8 pb-5 pt-1 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 relative z-10">
+
+          <!-- Left: Subshell Notation & Occupancy -->
+          <div class="flex flex-col">
+            <div class="flex items-baseline gap-2">
+              <span id="stageSubshell" class="text-3xl sm:text-4xl font-extrabold tracking-tight transition-colors duration-300" style="color: #f46b78;">
+                3p<sup class="text-xl sm:text-2xl ml-0.5">1</sup>
+              </span>
+              <span id="stageExceptionBadge" class="hidden text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                Aufbau Exception
+              </span>
+            </div>
+            <p id="stageSubshellDesc" class="text-xs sm:text-sm text-slate-300/90 font-medium mt-0.5">
+              p subshell: 1 of 6 electrons
+            </p>
+          </div>
+
+          <!-- Right: Atomic Radius Readout & 5-Segment Horizontal Tick-Mark Scale Bar (25 pm – 275 pm) -->
+          <div class="w-full sm:w-64 flex flex-col sm:items-end">
+            <div class="flex items-baseline gap-1.5">
+              <span id="stageRadiusValue" class="text-2xl sm:text-3xl font-bold text-white tracking-tight font-mono">
+                136 pm
+              </span>
+              <span id="stageRadiusPredicted" class="hidden text-[11px] font-medium text-slate-400">
+                (predicted)
+              </span>
+            </div>
+
+            <!-- 5-Segment Calibrated Tick-Mark Scale Bar (6 ticks = 5 segments: 25, 75, 125, 175, 225, 275 pm) -->
+            <div class="w-full mt-2.5 relative py-1.5">
+              <div class="w-full h-[2px] bg-slate-600/80 relative flex items-center justify-between">
+                <span class="w-[1.5px] h-2.5 bg-slate-400 block"></span>
+                <span class="w-[1.5px] h-2 bg-slate-500 block"></span>
+                <span class="w-[1.5px] h-2 bg-slate-500 block"></span>
+                <span class="w-[1.5px] h-2 bg-slate-500 block"></span>
+                <span class="w-[1.5px] h-2 bg-slate-500 block"></span>
+                <span class="w-[1.5px] h-2.5 bg-slate-400 block"></span>
+              </div>
+              <!-- Glowing Marker Dot & Outer Ring -->
+              <div id="radiusMarker"
+                   class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full border-2 border-white ring-4 ring-white/15 transition-all duration-300"
+                   style="left: 44.4%; background-color: #f46b78; box-shadow: 0 0 12px #f46b78;">
+              </div>
+            </div>
+            <div class="w-full flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+              <span>25 pm</span>
+              <span>150 pm</span>
+              <span>275 pm</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 5. Playback & Presentation Controls Bar -->
+      <div class="glass-card rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+
+          <!-- Transport Buttons -->
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="btnPlayPause" onclick="togglePlay()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm text-slate-950 transition-all shadow-lg active:scale-95" style="background-color: #f46b78;" title="Play / Pause (Space)">
+              <svg id="iconPlay" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="iconPause" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="playPauseLabel">Play Live Build</span>
+            </button>
+
+            <button onclick="stepElement(-1)" class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] text-slate-200 border border-white/[0.08] transition active:scale-95" title="Previous Element (Left Arrow)">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+
+            <button onclick="stepElement(1)" class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] text-slate-200 border border-white/[0.08] transition active:scale-95" title="Next Element (Right Arrow)">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <button onclick="resetPresentation()" class="px-2.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] text-slate-300 text-xs font-medium border border-white/[0.08] transition active:scale-95" title="Reset to Hydrogen (Z=1)">
+              Reset
+            </button>
+          </div>
+
+          <!-- Speed Selector & ZME QC Toggle -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Speed Pill Group -->
+            <div class="flex items-center bg-[#08090d] p-0.5 rounded-xl border border-white/[0.07] text-xs font-mono">
+              <button onclick="setSpeed(0.5)" data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg text-slate-400 hover:text-white transition">0.5x</button>
+              <button onclick="setSpeed(1)" data-speed="1" class="speed-btn px-2 py-1 rounded-lg bg-white/15 text-white font-semibold transition">1x</button>
+              <button onclick="setSpeed(2)" data-speed="2" class="speed-btn px-2 py-1 rounded-lg text-slate-400 hover:text-white transition">2x</button>
+              <button onclick="setSpeed(4)" data-speed="4" class="speed-btn px-2 py-1 rounded-lg text-slate-400 hover:text-white transition">4x</button>
+            </div>
+
+            <!-- Industrial / ZME QC Toggle (Shortcut: Z) -->
+            <button id="btnZmeToggle" onclick="toggleZmeHighlight()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white/[0.04] hover:bg-white/[0.1] text-slate-300 border border-white/[0.08] transition" title="Toggle ZME QC Highlight (Key: Z)">
+              <span class="w-2 h-2 rounded-full bg-amber-300"></span>
+              <span>ZME QC (9)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrubber Slider (1 to 118) -->
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-mono text-slate-400 w-10 text-right">Z=<strong id="scrubberZ" class="text-white">13</strong></span>
+          <input id="elementScrubber" type="range" min="1" max="118" value="13" class="scrubber flex-1" aria-label="Atomic Number Scrubber" />
+          <span class="text-xs font-mono text-slate-500">118</span>
+        </div>
+      </div>
+
+      <!-- 4. Full 18-Column Progressive Periodic Table Grid -->
+      <div class="glass-card rounded-2xl p-3 sm:p-4 overflow-x-auto">
+        <div class="min-w-[540px]">
+          <!-- Main 7-Period Grid -->
+          <div id="periodicMainGrid" class="pt-grid"></div>
+
+          <!-- Separated Lanthanides (57–71) & Actinides (89–103) aligned under cols 3–17 -->
+          <div id="periodicFBlockGrid" class="pt-grid mt-2.5"></div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-white/[0.05] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span>Click any tile · <kbd class="px-1.5 py-0.5 bg-white/5 rounded text-slate-300 font-mono text-[10px]">Space</kbd> Play · <kbd class="px-1.5 py-0.5 bg-white/5 rounded text-slate-300 font-mono text-[10px]">←/→</kbd> Step · <kbd class="px-1.5 py-0.5 bg-white/5 rounded text-slate-300 font-mono text-[10px]">Z</kbd> ZME QC</span>
+          <span id="zmeLegendNote" class="hidden text-amber-300/95 font-medium">
+            Pulsing gold ring: ZME QC Elements (C, Mg, Al, Si, S, Ca, Ti, Fe, Ba)
+          </span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 6. RIGHT COLUMN (5 cols on lg): Comprehensive Atomic Specs, Shells, Properties & Interactions -->
+    <aside class="lg:col-span-5 flex flex-col gap-4">
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+        <!-- Header -->
+        <div class="flex items-start justify-between gap-3 border-b border-white/[0.07] pb-3.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="panelBlockBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md text-slate-950" style="background-color: #f46b78;">
+                p-block
+              </span>
+              <span id="panelCategory" class="text-xs font-medium text-slate-300">
+                Post-transition metal
+              </span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-bold text-white mt-1.5 flex items-baseline gap-2">
+              <span id="panelElementTitle">Aluminium (Al)</span>
+              <span id="panelAtomicMass" class="text-sm font-mono font-normal text-slate-400">26.982 u</span>
+            </h3>
+          </div>
+
+          <div class="text-right font-mono">
+            <div class="text-[11px] text-slate-400 uppercase">Period / Group</div>
+            <div id="panelPeriodGroup" class="text-sm font-semibold text-white mt-0.5">P3 · G13</div>
+          </div>
+        </div>
+
+        <!-- Electron Configuration & K, L, M, N, O, P, Q Shell Breakdown -->
+        <div class="bg-[#08090d]/95 rounded-xl p-3.5 border border-white/[0.06] flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Electron Configuration</span>
+            <span id="panelValenceTag" class="text-[11px] font-mono text-slate-300 bg-white/[0.05] px-2 py-0.5 rounded">
+              3 outer e⁻
+            </span>
+          </div>
+          <div id="panelConfigShort" class="text-base sm:text-lg font-mono font-bold text-white tracking-wide">
+            [Ne] 3s² 3p¹
+          </div>
+          <div id="panelConfigFull" class="text-xs font-mono text-slate-400 break-words leading-relaxed">
+            1s² 2s² 2p⁶ 3s² 3p¹
+          </div>
+
+          <!-- Named Shells K through Q -->
+          <div class="pt-2 border-t border-white/[0.05] flex flex-col gap-1.5">
+            <span class="text-[11px] text-slate-400">Shell Electron Breakdown (K–Q):</span>
+            <div id="panelShells" class="grid grid-cols-7 gap-1 font-mono text-center"></div>
+          </div>
+        </div>
+
+        <!-- Physical & Atomic Specifications Grid -->
+        <div>
+          <h4 class="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-2.5">
+            Atomic &amp; Physical Specifications
+          </h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="bg-white/[0.03] rounded-xl p-2.5 border border-white/[0.05]">
+              <div class="text-slate-400 text-[11px]">Atomic Weight</div>
+              <div id="specWeight" class="font-mono font-semibold text-white mt-0.5 text-sm">26.982 u</div>
+            </div>
+            <div class="bg-white/[0.03] rounded-xl p-2.5 border border-white/[0.05]">
+              <div class="text-slate-400 text-[11px]">Atomic Radius</div>
+              <div id="specRadius" class="font-mono font-semibold text-white mt-0.5 text-sm">136 pm</div>
+            </div>
+            <div class="bg-white/[0.03] rounded-xl p-2.5 border border-white/[0.05]">
+              <div class="text-slate-400 text-[11px]">Phase at STP</div>
+              <div id="specPhase" class="font-semibold text-white mt-0.5 text-sm">Solid</div>
+            </div>
+            <div class="bg-white/[0.03] rounded-xl p-2.5 border border-white/[0.05]">
+              <div class="text-slate-400 text-[11px]">Density</div>
+              <div id="specDensity" class="font-mono font-semibold text-white mt-0.5 text-sm">2.70 g/cm³</div>
+            </div>
+            <div class="bg-white/[0.03] rounded-xl p-2.5 border border-white/[0.05]">
+              <div class="text-slate-400 text-[11px]">Melting Point</div>
+              <div id="specMelt" class="font-mono font-semibold text-white mt-0.5 text-sm">933.47 K</div>
+            </div>
+            <div class="bg-white/[0.03] rounded-xl p-2.5 border border-white/[0.05]">
+              <div class="text-slate-400 text-[11px]">Electronegativity</div>
+              <div id="specElectro" class="font-mono font-semibold text-white mt-0.5 text-sm">1.61</div>
+            </div>
+          </div>
+
+          <!-- Oxidation States Row -->
+          <div class="mt-2.5 bg-white/[0.03] rounded-xl p-2.5 border border-white/[0.05] flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400">Common Oxidation States</span>
+            <span id="specOxidation" class="font-mono text-xs font-semibold text-white">+3 (+1, +2)</span>
+          </div>
+        </div>
+
+        <!-- ZME Optical Brightness & Purity QC Banner (Shown for the 9 ZME QC Elements) -->
+        <div id="zmeCardBanner" class="rounded-xl p-3.5 border border-amber-400/35 bg-amber-500/[0.09] flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+              ZME Optical Brightness &amp; Purity QC
+            </span>
+            <span id="zmeOxideTag" class="font-mono text-xs font-bold text-amber-200 bg-amber-400/15 px-2 py-0.5 rounded">
+              Al₂O₃
+            </span>
+          </div>
+          <p id="zmeRoleText" class="text-xs text-slate-200 leading-relaxed mt-0.5">
+            Clay &amp; aluminosilicate indicator (kaolinite/feldspars); tracks gangue that carries bound iron oxides and impacts slurry rheology.
+          </p>
+        </div>
+
+        <!-- Physical & Atomic Properties Explanation -->
+        <div class="flex flex-col gap-1.5 pt-1">
+          <h4 class="text-xs uppercase tracking-wider font-semibold text-slate-400 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            Atomic Structure &amp; Physical Properties
+          </h4>
+          <p id="panelPropertiesText" class="text-xs sm:text-[13px] text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- Chemical Interactions & Reactivity Explanation -->
+        <div class="flex flex-col gap-1.5 pt-2 border-t border-white/[0.06]">
+          <h4 class="text-xs uppercase tracking-wider font-semibold text-slate-400 flex items-center gap-1.5">
+            <span id="chemDot" class="w-1.5 h-1.5 rounded-full" style="background-color: #f46b78;"></span>
+            Chemical Properties &amp; Interactions
+          </h4>
+          <p id="panelInteractionsText" class="text-xs sm:text-[13px] text-slate-300 leading-relaxed"></p>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE 118-ELEMENT SCIENTIFIC DATASET & AUFBAU CONFIGURATION ENGINE
+    // =========================================================================
+
+    const BLOCK_COLORS = {
+      s: { hex: '#f5b942', rgb: '245, 185, 66', name: 's-block', maxE: 2 },
+      p: { hex: '#f46b78', rgb: '244, 107, 120', name: 'p-block', maxE: 6 },
+      d: { hex: '#3b82f6', rgb: '59, 130, 246', name: 'd-block', maxE: 10 },
+      f: { hex: '#14b8a6', rgb: '20, 184, 166', name: 'f-block', maxE: 14 },
+    };
+
+    // ZME Optical Brightness & Purity QC Metadata (9 key mineral elements)
+    const ZME_MINERALS = {
+      6:  { oxide: 'CO₂ / LOI', role: 'Stoichiometry & grey tint: Loss on ignition (~44% in pure CaCO₃) confirms carbonate grade, whereas trace organic carbon causes grey discoloration.' },
+      12: { oxide: 'MgO', role: 'Carbonate purity & reactivity: Tracks dolomite [CaMg(CO₃)₂] substitution in high-calcium feeds; governs acid solubility and thermal behavior.' },
+      13: { oxide: 'Al₂O₃', role: 'Clay & aluminosilicate indicator: Signals kaolinite/feldspar gangue, which commonly carries bound iron oxides and alters slurry viscosity.' },
+      14: { oxide: 'SiO₂', role: 'Abrasion & purity: Quartz/free silica dilutes carbonate grade and introduces hard Mohs 7 particles that accelerate milling wear.' },
+      16: { oxide: 'SO₃', role: 'Solubility & color stability: Tracks gypsum (CaSO₄·2H₂O) or sulfide phases; soluble sulfates affect slurry pH, dispersion, and brightness stability.' },
+      20: { oxide: 'CaO', role: 'Primary matrix: Governs total calcium carbonate (CaCO₃) purity; higher calcite content establishes baseline white optical reflectance.' },
+      22: { oxide: 'TiO₂', role: 'Undertone & opacity: Natural iron-bearing rutile/anatase introduces a yellowish cast in raw ores, whereas refined TiO₂ serves as a brightener.' },
+      26: { oxide: 'Fe₂O₃', role: 'Primary chromophore: Even trace hundreds of ppm of hematite/goethite impart yellow, red, or brown undertones that sharply reduce ISO brightness.' },
+      56: { oxide: 'BaO', role: 'High-density filler / trace check: Core high-gravity (SG ~4.5), high-brightness phase in barite (BaSO₄) products, or monitored as a heavy trace in calcite.' }
+    };
+
+    // Tuple per element (Z = 1..118):
+    // [sym, name, mass, period, group, block, radiusPm, predictedRadius, category, phase, density, meltK, boilK, electroNeg, oxStates, customConfig]
+    const RAW_ELEMENTS = [
+      ["H","Hydrogen",1.008,1,1,"s",53,false,"Reactive nonmetal","Gas","0.0000899 g/cm³","13.99 K","20.27 K","2.20","+1, -1","1s1"],
+      ["He","Helium",4.0026,1,18,"s",31,false,"Noble gas","Gas","0.0001785 g/cm³","0.95 K","4.22 K","—","0","1s2"],
+      ["Li","Lithium",6.94,2,1,"s",167,false,"Alkali metal","Solid","0.534 g/cm³","453.65 K","1603 K","0.98","+1","[He] 2s1"],
+      ["Be","Beryllium",9.0122,2,2,"s",112,false,"Alkaline earth metal","Solid","1.85 g/cm³","1560 K","2742 K","1.57","+2","[He] 2s2"],
+      ["B","Boron",10.81,2,13,"p",87,false,"Metalloid","Solid","2.34 g/cm³","2349 K","4200 K","2.04","+3","[He] 2s2 2p1"],
+      ["C","Carbon",12.011,2,14,"p",67,false,"Reactive nonmetal","Solid","2.267 g/cm³","3823 K","4098 K","2.55","+4, +2, -4","[He] 2s2 2p2"],
+      ["N","Nitrogen",14.007,2,15,"p",56,false,"Reactive nonmetal","Gas","0.001251 g/cm³","63.15 K","77.36 K","3.04","-3, +3, +5","[He] 2s2 2p3"],
+      ["O","Oxygen",15.999,2,16,"p",48,false,"Reactive nonmetal","Gas","0.001429 g/cm³","54.36 K","90.20 K","3.44","-2","[He] 2s2 2p4"],
+      ["F","Fluorine",18.998,2,17,"p",42,false,"Reactive nonmetal","Gas","0.001696 g/cm³","53.48 K","85.03 K","3.98","-1","[He] 2s2 2p5"],
+      ["Ne","Neon",20.180,2,18,"p",38,false,"Noble gas","Gas","0.000900 g/cm³","24.56 K","27.07 K","—","0","[He] 2s2 2p6"],
+      ["Na","Sodium",22.990,3,1,"s",190,false,"Alkali metal","Solid","0.968 g/cm³","370.94 K","1156 K","0.93","+1","[Ne] 3s1"],
+      ["Mg","Magnesium",24.305,3,2,"s",145,false,"Alkaline earth metal","Solid","1.738 g/cm³","923 K","1363 K","1.31","+2","[Ne] 3s2"],
+      ["Al","Aluminium",26.982,3,13,"p",136,false,"Post-transition metal","Solid","2.70 g/cm³","933.47 K","2743 K","1.61","+3","[Ne] 3s2 3p1"],
+      ["Si","Silicon",28.085,3,14,"p",111,false,"Metalloid","Solid","2.329 g/cm³","1687 K","3538 K","1.90","+4, -4","[Ne] 3s2 3p2"],
+      ["P","Phosphorus",30.974,3,15,"p",98,false,"Reactive nonmetal","Solid","1.823 g/cm³","317.3 K","553.7 K","2.19","+5, +3, -3","[Ne] 3s2 3p3"],
+      ["S","Sulfur",32.06,3,16,"p",88,false,"Reactive nonmetal","Solid","2.07 g/cm³","388.36 K","717.8 K","2.58","+6, +4, -2","[Ne] 3s2 3p4"],
+      ["Cl","Chlorine",35.45,3,17,"p",79,false,"Reactive nonmetal","Gas","0.0032 g/cm³","171.6 K","239.11 K","3.16","-1, +1, +5, +7","[Ne] 3s2 3p5"],
+      ["Ar","Argon",39.948,3,18,"p",71,false,"Noble gas","Gas","0.001784 g/cm³","83.81 K","87.30 K","—","0","[Ne] 3s2 3p6"],
+      ["K","Potassium",39.098,4,1,"s",243,false,"Alkali metal","Solid","0.862 g/cm³","336.7 K","1032 K","0.82","+1","[Ar] 4s1"],
+      ["Ca","Calcium",40.078,4,2,"s",194,false,"Alkaline earth metal","Solid","1.55 g/cm³","1115 K","1757 K","1.00","+2","[Ar] 4s2"],
+      ["Sc","Scandium",44.956,4,3,"d",184,false,"Transition metal","Solid","2.985 g/cm³","1814 K","3109 K","1.36","+3","[Ar] 3d1 4s2"],
+      ["Ti","Titanium",47.867,4,4,"d",176,false,"Transition metal","Solid","4.506 g/cm³","1941 K","3560 K","1.54","+4, +3, +2","[Ar] 3d2 4s2"],
+      ["V","Vanadium",50.942,4,5,"d",171,false,"Transition metal","Solid","6.11 g/cm³","2183 K","3680 K","1.63","+5, +4, +3, +2","[Ar] 3d3 4s2"],
+      ["Cr","Chromium",51.996,4,6,"d",166,false,"Transition metal","Solid","7.19 g/cm³","2180 K","2944 K","1.66","+6, +3, +2","[Ar] 3d5 4s1"],
+      ["Mn","Manganese",54.938,4,7,"d",161,false,"Transition metal","Solid","7.21 g/cm³","1519 K","2334 K","1.55","+7, +4, +3, +2","[Ar] 3d5 4s2"],
+      ["Fe","Iron",55.845,4,8,"d",156,false,"Transition metal","Solid","7.874 g/cm³","1811 K","3134 K","1.83","+3, +2","[Ar] 3d6 4s2"],
+      ["Co","Cobalt",58.933,4,9,"d",152,false,"Transition metal","Solid","8.90 g/cm³","1768 K","3200 K","1.88","+3, +2","[Ar] 3d7 4s2"],
+      ["Ni","Nickel",58.693,4,10,"d",149,false,"Transition metal","Solid","8.908 g/cm³","1728 K","3003 K","1.91","+2, +3","[Ar] 3d8 4s2"],
+      ["Cu","Copper",63.546,4,11,"d",145,false,"Transition metal","Solid","8.96 g/cm³","1357.77 K","2835 K","1.90","+2, +1","[Ar] 3d10 4s1"],
+      ["Zn","Zinc",65.38,4,12,"d",142,false,"Transition metal","Solid","7.14 g/cm³","692.68 K","1180 K","1.65","+2","[Ar] 3d10 4s2"],
+      ["Ga","Gallium",69.723,4,13,"p",136,false,"Post-transition metal","Solid","5.91 g/cm³","302.91 K","2673 K","1.81","+3","[Ar] 3d10 4s2 4p1"],
+      ["Ge","Germanium",72.630,4,14,"p",125,false,"Metalloid","Solid","5.323 g/cm³","1211.4 K","3106 K","2.01","+4, +2","[Ar] 3d10 4s2 4p2"],
+      ["As","Arsenic",74.922,4,15,"p",114,false,"Metalloid","Solid","5.727 g/cm³","1090 K","887 K","2.18","+5, +3, -3","[Ar] 3d10 4s2 4p3"],
+      ["Se","Selenium",78.971,4,16,"p",103,false,"Reactive nonmetal","Solid","4.81 g/cm³","494 K","958 K","2.55","+6, +4, -2","[Ar] 3d10 4s2 4p4"],
+      ["Br","Bromine",79.904,4,17,"p",94,false,"Reactive nonmetal","Liquid","3.1028 g/cm³","265.8 K","332.0 K","2.96","-1, +1, +5","[Ar] 3d10 4s2 4p5"],
+      ["Kr","Krypton",83.798,4,18,"p",88,false,"Noble gas","Gas","0.003749 g/cm³","115.78 K","119.93 K","3.00","0, +2","[Ar] 3d10 4s2 4p6"],
+      ["Rb","Rubidium",85.468,5,1,"s",265,false,"Alkali metal","Solid","1.532 g/cm³","312.45 K","961 K","0.82","+1","[Kr] 5s1"],
+      ["Sr","Strontium",87.62,5,2,"s",219,false,"Alkaline earth metal","Solid","2.64 g/cm³","1050 K","1650 K","0.95","+2","[Kr] 5s2"],
+      ["Y","Yttrium",88.906,5,3,"d",212,false,"Transition metal","Solid","4.472 g/cm³","1799 K","3203 K","1.22","+3","[Kr] 4d1 5s2"],
+      ["Zr","Zirconium",91.224,5,4,"d",206,false,"Transition metal","Solid","6.52 g/cm³","2128 K","4650 K","1.33","+4","[Kr] 4d2 5s2"],
+      ["Nb","Niobium",92.906,5,5,"d",198,false,"Transition metal","Solid","8.57 g/cm³","2750 K","5017 K","1.60","+5, +3","[Kr] 4d4 5s1"],
+      ["Mo","Molybdenum",95.95,5,6,"d",190,false,"Transition metal","Solid","10.28 g/cm³","2896 K","4912 K","2.16","+6, +4","[Kr] 4d5 5s1"],
+      ["Tc","Technetium",98,5,7,"d",183,false,"Transition metal","Solid","11 g/cm³","2430 K","4538 K","1.90","+7, +4","[Kr] 4d5 5s2"],
+      ["Ru","Ruthenium",101.07,5,8,"d",178,false,"Transition metal","Solid","12.45 g/cm³","2607 K","4423 K","2.20","+4, +3, +8","[Kr] 4d7 5s1"],
+      ["Rh","Rhodium",102.91,5,9,"d",173,false,"Transition metal","Solid","12.41 g/cm³","2237 K","3968 K","2.28","+3, +1","[Kr] 4d8 5s1"],
+      ["Pd","Palladium",106.42,5,10,"d",169,false,"Transition metal","Solid","12.023 g/cm³","1828.05 K","3236 K","2.20","+2, +4","[Kr] 4d10"],
+      ["Ag","Silver",107.87,5,11,"d",165,false,"Transition metal","Solid","10.49 g/cm³","1234.93 K","2435 K","1.93","+1","[Kr] 4d10 5s1"],
+      ["Cd","Cadmium",112.41,5,12,"d",161,false,"Transition metal","Solid","8.65 g/cm³","594.22 K","1040 K","1.69","+2","[Kr] 4d10 5s2"],
+      ["In","Indium",114.82,5,13,"p",156,false,"Post-transition metal","Solid","7.31 g/cm³","429.75 K","2345 K","1.78","+3","[Kr] 4d10 5s2 5p1"],
+      ["Sn","Tin",118.71,5,14,"p",145,false,"Post-transition metal","Solid","7.265 g/cm³","505.08 K","2875 K","1.96","+4, +2","[Kr] 4d10 5s2 5p2"],
+      ["Sb","Antimony",121.76,5,15,"p",133,false,"Metalloid","Solid","6.697 g/cm³","903.78 K","1908 K","2.05","+5, +3, -3","[Kr] 4d10 5s2 5p3"],
+      ["Te","Tellurium",127.60,5,16,"p",123,false,"Metalloid","Solid","6.24 g/cm³","722.66 K","1261 K","2.10","+6, +4, -2","[Kr] 4d10 5s2 5p4"],
+      ["I","Iodine",126.90,5,17,"p",115,false,"Reactive nonmetal","Solid","4.933 g/cm³","386.85 K","457.4 K","2.66","-1, +1, +5, +7","[Kr] 4d10 5s2 5p5"],
+      ["Xe","Xenon",131.29,5,18,"p",108,false,"Noble gas","Gas","0.005894 g/cm³","161.4 K","165.05 K","2.60","0, +2, +4, +6","[Kr] 4d10 5s2 5p6"],
+      ["Cs","Caesium",132.91,6,1,"s",265,false,"Alkali metal","Solid","1.93 g/cm³","301.7 K","944 K","0.79","+1","[Xe] 6s1"],
+      ["Ba","Barium",137.33,6,2,"s",253,false,"Alkaline earth metal","Solid","3.51 g/cm³","1000 K","2118 K","0.89","+2","[Xe] 6s2"],
+      ["La","Lanthanum",138.91,6,3,"f",226,false,"Lanthanide","Solid","6.162 g/cm³","1193 K","3737 K","1.10","+3","[Xe] 5d1 6s2"],
+      ["Ce","Cerium",140.12,6,3,"f",210,false,"Lanthanide","Solid","6.770 g/cm³","1068 K","3716 K","1.12","+4, +3","[Xe] 4f1 5d1 6s2"],
+      ["Pr","Praseodymium",140.91,6,3,"f",247,false,"Lanthanide","Solid","6.77 g/cm³","1208 K","3403 K","1.13","+3","[Xe] 4f3 6s2"],
+      ["Nd","Neodymium",144.24,6,3,"f",206,false,"Lanthanide","Solid","7.01 g/cm³","1297 K","3347 K","1.14","+3","[Xe] 4f4 6s2"],
+      ["Pm","Promethium",145,6,3,"f",205,false,"Lanthanide","Solid","7.26 g/cm³","1315 K","3273 K","1.13","+3","[Xe] 4f5 6s2"],
+      ["Sm","Samarium",150.36,6,3,"f",238,false,"Lanthanide","Solid","7.52 g/cm³","1345 K","2173 K","1.17","+3, +2","[Xe] 4f6 6s2"],
+      ["Eu","Europium",151.96,6,3,"f",231,false,"Lanthanide","Solid","5.264 g/cm³","1099 K","1802 K","1.20","+3, +2","[Xe] 4f7 6s2"],
+      ["Gd","Gadolinium",157.25,6,3,"f",233,false,"Lanthanide","Solid","7.90 g/cm³","1585 K","3273 K","1.20","+3","[Xe] 4f7 5d1 6s2"],
+      ["Tb","Terbium",158.93,6,3,"f",225,false,"Lanthanide","Solid","8.23 g/cm³","1629 K","3396 K","1.10","+3, +4","[Xe] 4f9 6s2"],
+      ["Dy","Dysprosium",162.50,6,3,"f",228,false,"Lanthanide","Solid","8.540 g/cm³","1680 K","2840 K","1.22","+3","[Xe] 4f10 6s2"],
+      ["Ho","Holmium",164.93,6,3,"f",226,false,"Lanthanide","Solid","8.79 g/cm³","1734 K","2873 K","1.23","+3","[Xe] 4f11 6s2"],
+      ["Er","Erbium",167.26,6,3,"f",226,false,"Lanthanide","Solid","9.066 g/cm³","1802 K","3141 K","1.24","+3","[Xe] 4f12 6s2"],
+      ["Tm","Thulium",168.93,6,3,"f",222,false,"Lanthanide","Solid","9.32 g/cm³","1818 K","2223 K","1.25","+3","[Xe] 4f13 6s2"],
+      ["Yb","Ytterbium",173.05,6,3,"f",222,false,"Lanthanide","Solid","6.90 g/cm³","1097 K","1469 K","1.10","+3, +2","[Xe] 4f14 6s2"],
+      ["Lu","Lutetium",174.97,6,3,"f",217,false,"Lanthanide","Solid","9.841 g/cm³","1925 K","3675 K","1.27","+3","[Xe] 4f14 5d1 6s2"],
+      ["Hf","Hafnium",178.49,6,4,"d",208,false,"Transition metal","Solid","13.31 g/cm³","2506 K","4876 K","1.30","+4","[Xe] 4f14 5d2 6s2"],
+      ["Ta","Tantalum",180.95,6,5,"d",200,false,"Transition metal","Solid","16.69 g/cm³","3290 K","5731 K","1.50","+5","[Xe] 4f14 5d3 6s2"],
+      ["W","Tungsten",183.84,6,6,"d",193,false,"Transition metal","Solid","19.25 g/cm³","3695 K","6203 K","2.36","+6, +4","[Xe] 4f14 5d4 6s2"],
+      ["Re","Rhenium",186.21,6,7,"d",188,false,"Transition metal","Solid","21.02 g/cm³","3459 K","5869 K","1.90","+7, +4","[Xe] 4f14 5d5 6s2"],
+      ["Os","Osmium",190.23,6,8,"d",185,false,"Transition metal","Solid","22.59 g/cm³","3306 K","5285 K","2.20","+4, +8","[Xe] 4f14 5d6 6s2"],
+      ["Ir","Iridium",192.22,6,9,"d",180,false,"Transition metal","Solid","22.56 g/cm³","2719 K","4403 K","2.20","+4, +3","[Xe] 4f14 5d7 6s2"],
+      ["Pt","Platinum",195.08,6,10,"d",177,false,"Transition metal","Solid","21.45 g/cm³","2041.4 K","4098 K","2.28","+4, +2","[Xe] 4f14 5d9 6s1"],
+      ["Au","Gold",196.97,6,11,"d",174,false,"Transition metal","Solid","19.30 g/cm³","1337.33 K","3243 K","2.54","+3, +1","[Xe] 4f14 5d10 6s1"],
+      ["Hg","Mercury",200.59,6,12,"d",171,false,"Transition metal","Liquid","13.534 g/cm³","234.32 K","629.88 K","2.00","+2, +1","[Xe] 4f14 5d10 6s2"],
+      ["Tl","Thallium",204.38,6,13,"p",156,false,"Post-transition metal","Solid","11.85 g/cm³","577 K","1746 K","1.62","+1, +3","[Xe] 4f14 5d10 6s2 6p1"],
+      ["Pb","Lead",207.2,6,14,"p",154,false,"Post-transition metal","Solid","11.34 g/cm³","600.61 K","2022 K","2.33","+2, +4","[Xe] 4f14 5d10 6s2 6p2"],
+      ["Bi","Bismuth",208.98,6,15,"p",143,false,"Post-transition metal","Solid","9.78 g/cm³","544.7 K","1837 K","2.02","+3, +5","[Xe] 4f14 5d10 6s2 6p3"],
+      ["Po","Polonium",209,6,16,"p",135,false,"Post-transition metal","Solid","9.196 g/cm³","527 K","1235 K","2.00","+4, +2","[Xe] 4f14 5d10 6s2 6p4"],
+      ["At","Astatine",210,6,17,"p",127,false,"Metalloid","Solid","~7 g/cm³","575 K","610 K","2.20","-1, +1, +5","[Xe] 4f14 5d10 6s2 6p5"],
+      ["Rn","Radon",222,6,18,"p",120,false,"Noble gas","Gas","0.00973 g/cm³","202 K","211.5 K","2.20","0, +2","[Xe] 4f14 5d10 6s2 6p6"],
+      ["Fr","Francium",223,7,1,"s",260,true,"Alkali metal","Solid","~2.48 g/cm³","300 K","950 K","0.79","+1","[Rn] 7s1"],
+      ["Ra","Radium",226,7,2,"s",215,false,"Alkaline earth metal","Solid","5.5 g/cm³","973 K","2010 K","0.90","+2","[Rn] 7s2"],
+      ["Ac","Actinium",227,7,3,"f",195,false,"Actinide","Solid","10 g/cm³","1500 K","3500 K","1.10","+3","[Rn] 6d1 7s2"],
+      ["Th","Thorium",232.04,7,3,"f",180,false,"Actinide","Solid","11.724 g/cm³","2023 K","5061 K","1.30","+4","[Rn] 6d2 7s2"],
+      ["Pa","Protactinium",231.04,7,3,"f",180,false,"Actinide","Solid","15.37 g/cm³","1841 K","4300 K","1.50","+5, +4","[Rn] 5f2 6d1 7s2"],
+      ["U","Uranium",238.03,7,3,"f",175,false,"Actinide","Solid","19.1 g/cm³","1405.3 K","4404 K","1.38","+6, +4","[Rn] 5f3 6d1 7s2"],
+      ["Np","Neptunium",237,7,3,"f",175,false,"Actinide","Solid","20.45 g/cm³","912 K","4447 K","1.36","+5, +6, +4","[Rn] 5f4 6d1 7s2"],
+      ["Pu","Plutonium",244,7,3,"f",175,false,"Actinide","Solid","19.816 g/cm³","912.5 K","3505 K","1.28","+4, +3, +6","[Rn] 5f6 7s2"],
+      ["Am","Americium",243,7,3,"f",175,false,"Actinide","Solid","12 g/cm³","1449 K","2880 K","1.13","+3, +4","[Rn] 5f7 7s2"],
+      ["Cm","Curium",247,7,3,"f",176,true,"Actinide","Solid","13.51 g/cm³","1613 K","3383 K","1.28","+3","[Rn] 5f7 6d1 7s2"],
+      ["Bk","Berkelium",247,7,3,"f",170,true,"Actinide","Solid","14.78 g/cm³","1259 K","2900 K","1.30","+3, +4","[Rn] 5f9 7s2"],
+      ["Cf","Californium",251,7,3,"f",186,true,"Actinide","Solid","15.1 g/cm³","1173 K","1743 K","1.30","+3","[Rn] 5f10 7s2"],
+      ["Es","Einsteinium",252,7,3,"f",186,true,"Actinide","Solid","8.84 g/cm³","1133 K","1269 K","1.30","+3","[Rn] 5f11 7s2"],
+      ["Fm","Fermium",257,7,3,"f",185,true,"Actinide","Solid","~9.7 g/cm³","1800 K","—","1.30","+3","[Rn] 5f12 7s2"],
+      ["Md","Mendelevium",258,7,3,"f",183,true,"Actinide","Solid","~10.3 g/cm³","1100 K","—","1.30","+3, +2","[Rn] 5f13 7s2"],
+      ["No","Nobelium",259,7,3,"f",182,true,"Actinide","Solid","~9.9 g/cm³","1100 K","—","1.30","+2, +3","[Rn] 5f14 7s2"],
+      ["Lr","Lawrencium",266,7,3,"f",171,true,"Actinide","Solid","~15.6 g/cm³","1900 K","—","1.30","+3","[Rn] 5f14 7s2 7p1"],
+      ["Rf","Rutherfordium",267,7,4,"d",157,true,"Transition metal","Solid","~23.2 g/cm³","2400 K","5800 K","—","+4","[Rn] 5f14 6d2 7s2"],
+      ["Db","Dubnium",268,7,5,"d",149,true,"Transition metal","Solid","~29.3 g/cm³","—","—","—","+5","[Rn] 5f14 6d3 7s2"],
+      ["Sg","Seaborgium",269,7,6,"d",143,true,"Transition metal","Solid","~35.0 g/cm³","—","—","—","+6","[Rn] 5f14 6d4 7s2"],
+      ["Bh","Bohrium",270,7,7,"d",141,true,"Transition metal","Solid","~37.1 g/cm³","—","—","—","+7","[Rn] 5f14 6d5 7s2"],
+      ["Hs","Hassium",277,7,8,"d",134,true,"Transition metal","Solid","~40.7 g/cm³","—","—","—","+8","[Rn] 5f14 6d6 7s2"],
+      ["Mt","Meitnerium",278,7,9,"d",129,true,"Unknown (Transition)","Solid","~37.4 g/cm³","—","—","—","+3, +1","[Rn] 5f14 6d7 7s2"],
+      ["Ds","Darmstadtium",281,7,10,"d",128,true,"Unknown (Transition)","Solid","~34.8 g/cm³","—","—","—","+6, +4","[Rn] 5f14 6d8 7s2"],
+      ["Rg","Roentgenium",282,7,11,"d",121,true,"Unknown (Transition)","Solid","~28.7 g/cm³","—","—","—","+3, +1","[Rn] 5f14 6d9 7s2"],
+      ["Cn","Copernicium",285,7,12,"d",122,true,"Transition metal","Gas (pred.)","~14.0 g/cm³","283 K","340 K","—","+2, +4","[Rn] 5f14 6d10 7s2"],
+      ["Nh","Nihonium",286,7,13,"p",136,true,"Unknown (Post-trans.)","Solid","~16 g/cm³","700 K","1430 K","—","+1, +3","[Rn] 5f14 6d10 7s2 7p1"],
+      ["Fl","Flerovium",289,7,14,"p",143,true,"Unknown (Post-trans.)","Solid","~14 g/cm³","200 K","380 K","—","+2, +4","[Rn] 5f14 6d10 7s2 7p2"],
+      ["Mc","Moscovium",290,7,15,"p",162,true,"Unknown (Post-trans.)","Solid","~13.5 g/cm³","700 K","1400 K","—","+1, +3","[Rn] 5f14 6d10 7s2 7p3"],
+      ["Lv","Livermorium",293,7,16,"p",175,true,"Unknown (Post-trans.)","Solid","~12.9 g/cm³","700 K","1100 K","—","+2, +4","[Rn] 5f14 6d10 7s2 7p4"],
+      ["Ts","Tennessine",294,7,17,"p",165,true,"Unknown (Halogen)","Solid","~7.2 g/cm³","700 K","883 K","—","-1, +1, +3","[Rn] 5f14 6d10 7s2 7p5"],
+      ["Og","Oganesson",294,7,18,"p",152,true,"Unknown (Noble gas)","Solid (pred.)","~7.0 g/cm³","325 K","450 K","—","0, +2, +4","[Rn] 5f14 6d10 7s2 7p6"]
+    ];
+
+    const NOBLE_CORES = {
+      '[He]': ['1s2'],
+      '[Ne]': ['1s2','2s2','2p6'],
+      '[Ar]': ['1s2','2s2','2p6','3s2','3p6'],
+      '[Kr]': ['1s2','2s2','2p6','3s2','3p6','3d10','4s2','4p6'],
+      '[Xe]': ['1s2','2s2','2p6','3s2','3p6','3d10','4s2','4p6','4d10','5s2','5p6'],
+      '[Rn]': ['1s2','2s2','2p6','3s2','3p6','3d10','4s2','4p6','4d10','4f14','5s2','5p6','5d10','6s2','6p6']
+    };
+
+    const SHELL_NAMES = ['K', 'L', 'M', 'N', 'O', 'P', 'Q'];
+    const SUPERSCRIPTS = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+    function toSuperscript(numStr) {
+      return String(numStr).split('').map(c => SUPERSCRIPTS[c] || c).join('');
+    }
+
+    function formatSubshellHTML(token) {
+      const m = token.match(/^(\d+)([spdf])(\d+)$/);
+      if (!m) return token;
+      return `${m[1]}${m[2]}<sup class="text-xl sm:text-2xl ml-0.5">${m[3]}</sup>`;
+    }
+
+    function formatConfigText(configStr) {
+      return configStr.replace(/(\d+[spdf])(\d+)/g, (_, orb, cnt) => orb + toSuperscript(cnt));
+    }
+
+    // Build enriched 118-element objects with shells, last orbital added, exception detection & chemistry summaries
+    const ELEMENTS = RAW_ELEMENTS.map((item, idx) => {
+      const Z = idx + 1;
+      const [sym, name, mass, period, group, block, radius, predictedRadius, category, phase, density, meltK, boilK, electroNeg, oxStates, configShort] = item;
+
+      // Expand full subshell list
+      const parts = configShort.split(' ');
+      let expanded = [];
+      for (const p of parts) {
+        if (NOBLE_CORES[p]) {
+          expanded.push(...NOBLE_CORES[p]);
+        } else {
+          expanded.push(p);
+        }
+      }
+
+      // Compute electrons per shell (n = 1..7)
+      const shellCounts = {};
+      for (const sub of expanded) {
+        const m = sub.match(/^(\d+)[spdf](\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          const e = parseInt(m[2], 10);
+          shellCounts[n] = (shellCounts[n] || 0) + e;
+        }
+      }
+      const shells = Object.keys(shellCounts).sort((a,b) => a-b).map(k => shellCounts[k]);
+      const valenceElectrons = shells[shells.length - 1];
+
+      // Determine the orbital of the last electron added (differentiating subshell)
+      let diffSubshell = expanded[expanded.length - 1];
+      const blockMatches = expanded.filter(tok => tok.includes(block));
+      if (blockMatches.length > 0) {
+        diffSubshell = blockMatches[blockMatches.length - 1];
+      }
+
+      // Aufbau exceptions
+      const exceptionZs = new Set([24, 29, 41, 42, 44, 45, 46, 47, 57, 58, 64, 78, 79, 89, 90, 91, 92, 93, 96, 103]);
+      const isException = exceptionZs.has(Z);
+
+      const mDiff = diffSubshell.match(/^(\d+)([spdf])(\d+)$/);
+      const orbN = mDiff ? parseInt(mDiff[1], 10) : period;
+      const orbType = mDiff ? mDiff[2] : block;
+      const orbCount = mDiff ? parseInt(mDiff[3], 10) : 1;
+      const maxCap = BLOCK_COLORS[orbType].maxE;
+
+      // Harmonic label description
+      let harmonicDesc = `${orbN}s spherical shell (l=0, m=0)`;
+      if (orbType === 'p') {
+        const pLabels = ['pₓ orbital (l=1, m=±1)', 'pᵧ orbital (l=1, m=±1)', 'p₂ orbital (l=1, m=0)'];
+        harmonicDesc = `${orbN}${pLabels[(orbCount - 1) % 3]}`;
+      } else if (orbType === 'd') {
+        const dLabels = ['dₓᵧ orbital (l=2, m=-2)', 'dᵧ₂ orbital (l=2, m=-1)', 'dₓ₂ orbital (l=2, m=+1)', 'dₓ²₋ᵧ² orbital (l=2, m=+2)', 'd₂² orbital (l=2, m=0)'];
+        harmonicDesc = `${orbN}${dLabels[(orbCount - 1) % 5]}`;
+      } else if (orbType === 'f') {
+        const fLabels = ['fₓᵧ₂ octupole (l=3, m=-2)', 'fₓ(ₓ²₋₃ᵧ²) rosette (l=3, m=+3)', 'f₂(ₓ²₋ᵧ²) octupole (l=3, m=+2)', 'fᵧ(₃ₓ²₋ᵧ²) rosette (l=3, m=-3)', 'fₓ₂² octupole (l=3, m=+1)', 'fᵧ₂² rosette (l=3, m=-1)', 'f₂³ axial-ring (l=3, m=0)'];
+        harmonicDesc = `${orbN}${fLabels[(orbCount - 1) % 7]}`;
+      }
+
+      const { propertiesText, interactionsText } = generateElementNarratives({
+        Z, sym, name, period, group, block, orbN, orbType, orbCount, maxCap, radius, predictedRadius, category, phase, electroNeg, oxStates, isException
+      });
+
+      return {
+        Z, sym, name, mass, period, group, block, radius, predictedRadius,
+        category, phase, density, meltK, boilK, electroNeg, oxStates,
+        configShort,
+        configShortFormatted: formatConfigText(configShort),
+        configFullFormatted: formatConfigText(expanded.join(' ')),
+        shells,
+        valenceElectrons,
+        diffSubshell,
+        diffSubshellHTML: formatSubshellHTML(diffSubshell),
+        orbN,
+        orbType,
+        orbCount,
+        maxCap,
+        harmonicDesc,
+        isException,
+        propertiesText,
+        interactionsText,
+        zme: ZME_MINERALS[Z] || null
+      };
+    });
+
+    function generateElementNarratives(el) {
+      const custom = {
+        1: {
+          propertiesText: "Hydrogen is the lightest and simplest atom, consisting of a single proton and a single 1s¹ electron in a spherical probability cloud (53 pm). At STP it forms a colorless diatomic gas (H₂) with the highest thermal conductivity of any gas.",
+          interactionsText: "Readily shares its 1s¹ electron covalently (H₂O, CH₄, NH₃), donates it in aqueous acids as hydrated H⁺, or accepts an electron from electropositive metals to form ionic hydrides (NaH, CaH₂)."
+        },
+        2: {
+          propertiesText: "Helium completes the 1s² shell with the smallest atomic radius (31 pm) and highest first ionization energy (24.59 eV) of any element. Weak London dispersion forces keep it liquid down to absolute zero at ambient pressure.",
+          interactionsText: "Chemically inert under all standard terrestrial conditions due to its closed 1s² duet; forms no stable neutral compounds at STP and serves as an ultra-pure inert shielding atmosphere."
+        },
+        6: {
+          propertiesText: "Carbon fills two degenerate 2p orbitals (2p²) with parallel spins (Hund's rule), contracting its atomic radius to 67 pm. Its ability to form strong sp, sp², and sp³ hybrid orbitals gives rise to diamond, graphite, graphene, and fullerenes.",
+          interactionsText: "Forms over ten million known organic compounds via catenation, oxidizes to CO and CO₂, and serves as the structural carbonate anion (CO₃²⁻) in calcite (CaCO₃) and dolomite."
+        },
+        12: {
+          propertiesText: "Magnesium completes the 3s² subshell, shrinking its radius to 145 pm compared to sodium (190 pm). It is a lightweight structural alkaline-earth metal (1.74 g/cm³) with hexagonal close-packed crystal symmetry.",
+          interactionsText: "Loses its two 3s² electrons to form divalent Mg²⁺. Burns brilliantly in air to form refractory MgO (periclase), reacts slowly with hot water, and substitutes for Ca²⁺ in dolomite [CaMg(CO₃)₂]."
+        },
+        13: {
+          propertiesText: "Aluminium initiates the 3p subshell (3p¹) outside a filled 3s² core, giving a compact 136 pm atomic radius. Its face-centered cubic lattice delivers an exceptional strength-to-weight ratio and high electrical conductivity.",
+          interactionsText: "Forms +3 compounds and immediately grows a dense, transparent, self-healing Al₂O₃ passivation layer in air. Amphoteric toward acids and strong bases; ubiquitous in clays (kaolinite) and feldspars."
+        },
+        14: {
+          propertiesText: "Silicon half-fills the 3p subshell (3p²) with a 111 pm covalent/atomic radius and diamond-cubic crystal structure. Its 1.12 eV band gap makes it the foundational intrinsic semiconductor of modern electronics.",
+          interactionsText: "Strongly oxophilic, forming robust tetrahedral SiO₄ networks in quartz (SiO₂) and silicate minerals. Resists most acids except hydrofluoric acid (HF), which forms soluble hexafluorosilicate complexes."
+        },
+        16: {
+          propertiesText: "Sulfur pairs an electron in the 3p⁴ subshell, reducing inter-electron repulsion constraints to yield an 88 pm radius. At STP it forms crown-shaped S₈ orthorhombic rings that melt into a low-viscosity yellow liquid.",
+          interactionsText: "Exhibits oxidation states from -2 (pyrite FeS₂, H₂S) to +6 (sulfates like gypsum CaSO₄·2H₂O and barite BaSO₄). Combusts in oxygen to SO₂, a key precursor to sulfuric acid."
+        },
+        20: {
+          propertiesText: "Calcium fills the 4s² subshell with a 194 pm metallic radius. It is a soft, silvery alkaline-earth metal with a face-centered cubic structure and lower density (1.55 g/cm³) than magnesium.",
+          interactionsText: "Readily oxidizes to Ca²⁺, reacting with water to release H₂ and form Ca(OH)₂. Combines with CO₂ to form calcium carbonate (CaCO₃)—the primary white mineral matrix in limestone, chalk, and marble."
+        },
+        22: {
+          propertiesText: "Titanium places two electrons in the 3d² subshell (176 pm), yielding a transition metal with exceptional corrosion resistance, high melting point (1941 K), and low density (4.51 g/cm³).",
+          interactionsText: "Stabilizes primarily in the +4 state as titanium dioxide (TiO₂: rutile and anatase). A tenacious surface oxide film protects it from seawater, chlorine, and oxidizing acids."
+        },
+        26: {
+          propertiesText: "Iron holds six 3d electrons (3d⁶ 4s²), leaving four unpaired spins that drive strong ferromagnetism at room temperature. Its 156 pm radius and body-centered cubic (α-Fe) lattice underpin modern metallurgy.",
+          interactionsText: "Alternates readily between Fe²⁺ (ferrous) and Fe³⁺ (ferric) states. Reacts with moist oxygen to form hydrated iron(III) oxides (Fe₂O₃ / FeOOH), imparting strong red-yellow chromophore coloration in minerals."
+        },
+        29: {
+          propertiesText: "Copper exhibits a classic Aufbau exception ([Ar] 3d¹⁰ 4s¹), promoting a 4s electron to complete its symmetric, lower-energy 3d¹⁰ shell (145 pm). This lone 4s¹ conduction electron gives copper extraordinary electrical and thermal conductivity.",
+          interactionsText: "Forms +1 (cuprous) and +2 (cupric) complexes, tarnishes slowly to protective green basic copper carbonate patinas, and dissolves in oxidizing acids such as nitric acid."
+        },
+        56: {
+          propertiesText: "Barium completes the 6s² subshell with a large 253 pm atomic radius and low first ionization energy (5.21 eV). It is a dense, soft alkaline-earth metal that crystallizes in a body-centered cubic lattice.",
+          interactionsText: "Strongly electropositive (+2), reacting vigorously with water and air. Combines with sulfate to form ultra-insoluble, high-density barite (BaSO₄, SG ~4.5), prized as a non-toxic radiopaque and weighting mineral."
+        },
+        79: {
+          propertiesText: "Gold shows relativistic contraction of its 6s¹ orbital alongside a filled 4f¹⁴ 5d¹⁰ core (174 pm), narrowing the 5d–6s energy gap so it absorbs blue light and reflects its signature warm yellow luster.",
+          interactionsText: "The noblest of metals: impervious to oxygen, water, and single mineral acids, dissolving only in aqua regia (HNO₃ + 3HCl) or aerated cyanide solutions via [AuCl₄]⁻ and [Au(CN)₂]⁻ complexes."
+        }
+      };
+
+      if (custom[el.Z]) return custom[el.Z];
+
+      const radiusNote = el.predictedRadius
+        ? `a relativistically predicted atomic radius of ~${el.radius} pm`
+        : `an atomic radius of ${el.radius} pm`;
+
+      const blockDescriptions = {
+        s: `occupies a spherical ${el.orbN}s orbital (${el.orbCount} of 2 electrons) outside a noble-gas core, producing a large atomic volume, low ionization energy, and metallic bonding.`,
+        p: `populates the directional ${el.orbN}p subshell (${el.orbCount} of 6 electrons), driving progressive contraction across Period ${el.period} (${radiusNote}) and shifting character from metallic to nonmetallic.`,
+        d: `adds to the inner ${el.orbN}d subshell (${el.orbCount} of 10 electrons), yielding strong metallic cohesion, high melting points, and variable oxidation states (${el.oxStates}).`,
+        f: `fills the deeply buried, shielded ${el.orbN}f subshell (${el.orbCount} of 14 electrons), causing the classic contraction across the series (${radiusNote}) while keeping outer valence shells nearly identical.`
+      };
+
+      const exceptionClause = el.isException
+        ? ` Its ground-state configuration reflects exchange-energy stabilization between closely spaced subshells.`
+        : ``;
+
+      const propertiesText = `${el.name} (${el.sym}, Z=${el.Z}) ${blockDescriptions[el.block]}${exceptionClause} At standard conditions it is a ${el.phase.toLowerCase()} classified among the ${el.category.toLowerCase()}s.`;
+
+      const reactivityByCategory = {
+        "Alkali metal": `Highly electropositive; loses its single ${el.orbN}s¹ electron vigorously in water to generate H₂ gas and strongly alkaline hydroxides, requiring storage under inert oil or argon.`,
+        "Alkaline earth metal": `Readily donates two ${el.orbN}s² valence electrons to form divalent +2 cations, yielding basic oxides and sparingly soluble carbonates and sulfates.`,
+        "Transition metal": `Exhibits multi-valent coordination chemistry (${el.oxStates}), forming colored complexes, catalytic surfaces, and refractory oxides/halides.`,
+        "Lanthanide": `Strongly electropositive trivalent chemistry (+3) governed by ionic radius; forms stable sesquioxides (Ln₂O₃), fluorides, and luminescent phosphors.`,
+        "Actinide": `Radioactive heavy element exhibiting complex multi-electron 5f/6d bonding (${el.oxStates}), forming dense oxides and coordination complexes in aqueous acid.`,
+        "Post-transition metal": `Displays softer metallic bonding with stable oxidation states (${el.oxStates}) influenced by the inert-pair effect in heavier periods.`,
+        "Metalloid": `Bridges metallic and covalent bonding (electronegativity ${el.electroNeg}), forming network oxides, halides, and semiconducting alloys.`,
+        "Reactive nonmetal": `High electronegativity (${el.electroNeg}) drives electron sharing or anion formation with metals, forming covalent hydrides, oxides, and oxoanions.`,
+        "Noble gas": `Closed-shell valence octet suppresses routine chemical reactivity; heavier members can form fluorides or oxides only with extreme oxidizers.`,
+      };
+
+      const defaultSuperheavy = `Superheavy synthetic transactinide (Z=${el.Z}) studied via single-atom gas-phase chromatography; strong spin-orbit coupling and relativistic shell effects modulate its ${el.oxStates} volatility and halide bonding.`;
+
+      return { propertiesText, interactionsText: reactivityByCategory[el.category] || defaultSuperheavy };
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & DOM REFERENCES
+    // =========================================================================
+
+    let activeZ = 13; // Start on Aluminium (Z=13)
+    let isPlaying = false;
+    let playbackSpeed = 1;
+    let playAccumulatorMs = 0;
+    let lastFrameTime = null;
+    let highlightZme = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    // =========================================================================
+    // 3. BUILD PROGRESSIVE 18-COLUMN PERIODIC TABLE
+    // =========================================================================
+
+    function buildPeriodicTable() {
+      const mainGrid = $('periodicMainGrid');
+      const fBlockGrid = $('periodicFBlockGrid');
+      mainGrid.innerHTML = '';
+      fBlockGrid.innerHTML = '';
+
+      const mainSlots = new Array(7 * 18).fill(null);
+
+      ELEMENTS.forEach((el) => {
+        if (el.Z >= 57 && el.Z <= 71) return;
+        if (el.Z >= 89 && el.Z <= 103) return;
+        const row = el.period - 1;
+        const col = el.group - 1;
+        mainSlots[row * 18 + col] = el;
+      });
+
+      mainSlots.forEach((el, slotIdx) => {
+        const row = Math.floor(slotIdx / 18);
+        const col = slotIdx % 18;
+
+        if (!el) {
+          const spacer = document.createElement('div');
+          if (row === 5 && col === 2) {
+            spacer.className = 'pt-tile unreached opacity-55 text-[8px] font-mono pointer-events-none';
+            spacer.innerHTML = '<span>57–71</span>';
+          } else if (row === 6 && col === 2) {
+            spacer.className = 'pt-tile unreached opacity-55 text-[8px] font-mono pointer-events-none';
+            spacer.innerHTML = '<span>89–103</span>';
+          }
+          mainGrid.appendChild(spacer);
+          return;
+        }
+
+        mainGrid.appendChild(createTileElement(el));
+      });
+
+      // Lanthanides & Actinides neatly aligned below columns 3–17 (indices 2..16)
+      const fSlots = new Array(2 * 18).fill(null);
+      ELEMENTS.forEach((el) => {
+        if (el.Z >= 57 && el.Z <= 71) {
+          fSlots[2 + (el.Z - 57)] = el;
+        } else if (el.Z >= 89 && el.Z <= 103) {
+          fSlots[18 + 2 + (el.Z - 89)] = el;
+        }
+      });
+
+      fSlots.forEach((el) => {
+        if (!el) {
+          fBlockGrid.appendChild(document.createElement('div'));
+          return;
+        }
+        fBlockGrid.appendChild(createTileElement(el));
+      });
+    }
+
+    function createTileElement(el) {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.id = `tile-${el.Z}`;
+      tile.className = 'pt-tile unreached';
+      tile.title = `${el.Z}. ${el.name} (${el.sym}) — ${el.diffSubshell}`;
+      tile.innerHTML = `
+        <span class="text-[7px] sm:text-[8px] leading-none opacity-75 font-mono mb-0.5">${el.Z}</span>
+        <span class="text-[10px] sm:text-xs leading-none tracking-tight">${el.sym}</span>
+      `;
+      tile.addEventListener('click', () => {
+        pausePlay();
+        selectElement(el.Z);
+      });
+      return tile;
+    }
+
+    function updatePeriodicTableStyles() {
+      for (let z = 1; z <= 118; z++) {
+        const tile = $(`tile-${z}`);
+        if (!tile) continue;
+        const el = ELEMENTS[z - 1];
+
+        tile.className = 'pt-tile';
+
+        if (z <= activeZ) {
+          tile.classList.add(`reached-${el.block}`);
+        } else {
+          tile.classList.add('unreached');
+        }
+
+        if (z === activeZ) {
+          tile.classList.add('active-tile');
+        }
+
+        if (highlightZme && ZME_MINERALS[z]) {
+          tile.classList.add('zme-highlight');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. UPDATE UI & TELEMETRY FOR ACTIVE ELEMENT
+    // =========================================================================
+
+    function selectElement(z) {
+      activeZ = Math.max(1, Math.min(118, z));
+      const el = ELEMENTS[activeZ - 1];
+      const theme = BLOCK_COLORS[el.block];
+
+      document.documentElement.style.setProperty('--active-color', theme.hex);
+      document.documentElement.style.setProperty('--active-rgb', theme.rgb);
+
+      // Top Header & Progress Bar
+      $('headerOrbDot').style.backgroundColor = theme.hex;
+      $('headerOrbDot').style.boxShadow = `0 0 12px ${theme.hex}`;
+      $('topProgressBar').style.width = `${(activeZ / 118) * 100}%`;
+      $('topProgressBar').style.backgroundColor = theme.hex;
+
+      // 1. Top HUD Header
+      $('stageAtomicNumber').textContent = el.Z;
+      $('stageAtomicNumber').style.color = theme.hex;
+      $('stageSymbol').textContent = el.sym;
+      $('stageName').textContent = el.name.toUpperCase();
+      $('hudBlockCategoryBadge').textContent = `${theme.name} · ${el.category}`;
+      $('hudHarmonicLabel').textContent = el.harmonicDesc;
+
+      if (el.zme) {
+        $('hudZmeBadge').textContent = `★ ZME QC · ${el.zme.oxide}`;
+        $('hudZmeBadge').classList.remove('hidden');
+      } else {
+        $('hudZmeBadge').classList.add('hidden');
+      }
+
+      // 3. Flanking Telemetry Row
+      $('stageSubshell').innerHTML = el.diffSubshellHTML;
+      $('stageSubshell').style.color = theme.hex;
+      $('stageSubshellDesc').textContent = `${el.orbType} subshell: ${el.orbCount} of ${el.maxCap} electrons`;
+      if (el.isException) {
+        $('stageExceptionBadge').classList.remove('hidden');
+      } else {
+        $('stageExceptionBadge').classList.add('hidden');
+      }
+
+      // Atomic Radius Readout (~ marker for Z >= 104 or predicted radii)
+      const isSuperheavyPred = el.Z >= 104 || el.predictedRadius;
+      $('stageRadiusValue').textContent = `${isSuperheavyPred ? '~' : ''}${el.radius} pm`;
+      if (isSuperheavyPred) {
+        $('stageRadiusPredicted').classList.remove('hidden');
+      } else {
+        $('stageRadiusPredicted').classList.add('hidden');
+      }
+
+      // 5-Segment Horizontal Tick-Mark Scale Bar (25 pm to 275 pm)
+      const minPm = 25;
+      const maxPm = 275;
+      const pct = Math.max(0, Math.min(100, ((el.radius - minPm) / (maxPm - minPm)) * 100));
+      const marker = $('radiusMarker');
+      marker.style.left = `${pct}%`;
+      marker.style.backgroundColor = theme.hex;
+      marker.style.boxShadow = `0 0 12px ${theme.hex}`;
+
+      // Playback controls accent
+      $('btnPlayPause').style.backgroundColor = theme.hex;
+      $('scrubberZ').textContent = el.Z;
+      $('elementScrubber').value = el.Z;
+
+      // 6. Right Panel: Identity & Electron Configuration
+      $('panelBlockBadge').textContent = theme.name;
+      $('panelBlockBadge').style.backgroundColor = theme.hex;
+      $('panelBlockBadge').style.color = el.block === 'd' ? '#ffffff' : '#08090d';
+      $('panelCategory').textContent = el.category;
+      $('panelElementTitle').textContent = `${el.name} (${el.sym})`;
+      $('panelAtomicMass').textContent = `${el.mass} u`;
+      $('panelPeriodGroup').textContent = `P${el.period} · G${el.group}`;
+
+      $('panelConfigShort').textContent = el.configShortFormatted;
+      $('panelConfigFull').textContent = el.configFullFormatted;
+      $('panelValenceTag').textContent = `${el.valenceElectrons} outer e⁻`;
+
+      // Shell Electron Breakdown (K, L, M, N, O, P, Q)
+      $('panelShells').innerHTML = SHELL_NAMES.map((shellName, i) => {
+        const cnt = el.shells[i];
+        const hasElectrons = typeof cnt === 'number' && cnt > 0;
+        return `
+          <div class="rounded-lg py-1 px-1 border ${hasElectrons ? 'bg-white/[0.06] border-white/15 text-white' : 'bg-white/[0.015] border-white/[0.04] text-slate-600'}">
+            <div class="text-[9px] font-bold tracking-wider opacity-75">${shellName}</div>
+            <div class="text-xs font-semibold mt-0.5">${hasElectrons ? cnt : '—'}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Atomic & Physical Specs
+      $('specWeight').textContent = `${el.mass} u`;
+      $('specRadius').textContent = `${isSuperheavyPred ? '~' : ''}${el.radius} pm`;
+      $('specPhase').textContent = el.phase;
+      $('specDensity').textContent = el.density;
+      $('specMelt').textContent = el.meltK;
+      $('specElectro').textContent = el.electroNeg;
+      $('specOxidation').textContent = el.oxStates;
+
+      // ZME Industrial Banner
+      if (el.zme) {
+        $('zmeCardBanner').classList.remove('hidden');
+        $('zmeOxideTag').textContent = el.zme.oxide;
+        $('zmeRoleText').textContent = el.zme.role;
+      } else {
+        $('zmeCardBanner').classList.add('hidden');
+      }
+
+      // Properties & Interactions Texts
+      $('panelPropertiesText').textContent = el.propertiesText;
+      $('panelInteractionsText').textContent = el.interactionsText;
+      $('chemDot').style.backgroundColor = theme.hex;
+
+      // Sync Periodic Table Tiles & Morph 3D Orbital
+      updatePeriodicTableStyles();
+      setOrbitalTarget(el);
+    }
+
+    // =========================================================================
+    // 5. PLAYBACK (SINGLE RAF DELTA TIMER), SCRUBBER & KEYBOARD CONTROLS
+    // =========================================================================
+
+    function togglePlay() {
+      if (isPlaying) {
+        pausePlay();
+      } else {
+        startPlay();
+      }
+    }
+
+    function startPlay() {
+      if (activeZ >= 118) {
+        selectElement(1);
+      }
+      isPlaying = true;
+      playAccumulatorMs = 0;
+      $('iconPlay').classList.add('hidden');
+      $('iconPause').classList.remove('hidden');
+      $('playPauseLabel').textContent = 'Pause';
+    }
+
+    function pausePlay() {
+      isPlaying = false;
+      playAccumulatorMs = 0;
+      $('iconPlay').classList.remove('hidden');
+      $('iconPause').classList.add('hidden');
+      $('playPauseLabel').textContent = 'Play Live Build';
+    }
+
+    function setSpeed(spd) {
+      playbackSpeed = spd;
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        const val = parseFloat(btn.dataset.speed);
+        if (val === spd) {
+          btn.className = 'speed-btn px-2 py-1 rounded-lg bg-white/15 text-white font-semibold transition';
+        } else {
+          btn.className = 'speed-btn px-2 py-1 rounded-lg text-slate-400 hover:text-white transition';
+        }
+      });
+    }
+
+    function stepElement(delta) {
+      pausePlay();
+      selectElement(activeZ + delta);
+    }
+
+    function resetPresentation() {
+      pausePlay();
+      selectElement(1);
+    }
+
+    function jumpToBlock(block) {
+      pausePlay();
+      const targets = { s: 20, p: 13, d: 26, f: 60 }; // Ca, Al, Fe, Nd
+      selectElement(targets[block] || 1);
+    }
+
+    function toggleZmeHighlight() {
+      highlightZme = !highlightZme;
+      const btn = $('btnZmeToggle');
+      const note = $('zmeLegendNote');
+      if (highlightZme) {
+        btn.classList.add('border-amber-400/60', 'bg-amber-500/15', 'text-amber-200');
+        note.classList.remove('hidden');
+      } else {
+        btn.classList.remove('border-amber-400/60', 'bg-amber-500/15', 'text-amber-200');
+        note.classList.add('hidden');
+      }
+      updatePeriodicTableStyles();
+    }
+
+    $('elementScrubber').addEventListener('input', (e) => {
+      pausePlay();
+      selectElement(parseInt(e.target.value, 10));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepElement(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepElement(-1);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === 'z' || e.key === 'Z') {
+        e.preventDefault();
+        toggleZmeHighlight();
+      }
+    });
+
+    // =========================================================================
+    // 6. HIGH-DPI 3D VOLUMETRIC ORBITAL VISUALIZER (~1,600 PARTICLES + SPRITES)
+    // =========================================================================
+
+    const canvas = $('orbitalCanvas');
+    const ctx = canvas.getContext('2d');
+    let canvasW = 600;
+    let canvasH = 320;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Pre-rendered offscreen radial glow sprites per block for silky 60fps rendering
+    const GLOW_SPRITES = {};
+    function buildGlowSprites() {
+      for (const [blockKey, info] of Object.entries(BLOCK_COLORS)) {
+        const [r, g, b] = info.rgb.split(',').map(v => parseInt(v.trim(), 10));
+        const size = 64;
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d');
+        const half = size / 2;
+
+        const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+        grad.addColorStop(0, `rgba(${Math.min(255, r + 55)}, ${Math.min(255, g + 55)}, ${Math.min(255, b + 55)}, 0.95)`);
+        grad.addColorStop(0.24, `rgba(${r}, ${g}, ${b}, 0.55)`);
+        grad.addColorStop(0.6, `rgba(${r}, ${g}, ${b}, 0.14)`);
+        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+        octx.fillStyle = grad;
+        octx.beginPath();
+        octx.arc(half, half, half, 0, Math.PI * 2);
+        octx.fill();
+
+        GLOW_SPRITES[blockKey] = off;
+      }
+    }
+    buildGlowSprites();
+
+    // 3D Rotation & Interactive Drag State
+    let rotX = 0.28;
+    let rotY = 0.45;
+    const autoSpinY = 0.0065;
+    let isDragging = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+
+    // 1,600 Volumetric Quantum Probability Density Particles
+    const PARTICLE_COUNT = 1600;
+    const particles = [];
+    let currentBlock = 'p';
+    let currentColorRGB = { r: 244, g: 107, b: 120 };
+    let targetColorRGB = { r: 244, g: 107, b: 120 };
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push({
+        x: 0, y: 0, z: 0,
+        tx: 0, ty: 0, tz: 0,
+        phase: Math.random() * Math.PI * 2,
+        size: 1.5 + Math.random() * 2.4,
+        alpha: 0.22 + Math.random() * 0.65,
+        isSoftPuff: i % 4 === 0,
+        seed1: Math.random(),
+        seed2: Math.random(),
+        seed3: Math.random()
+      });
+    }
+
+    function resizeCanvas() {
+      const container = $('canvasContainer');
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      canvasW = Math.max(280, rect.width);
+      canvasH = Math.max(220, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = canvasW * dpr;
+      canvas.height = canvasH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Mouse & Touch 3D Rotation Handlers
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastPointerX;
+      const dy = e.clientY - lastPointerY;
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        lastPointerX = e.touches[0].clientX;
+        lastPointerY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - lastPointerX;
+      const dy = e.touches[0].clientY - lastPointerY;
+      rotY += dx * 0.009;
+      rotX += dy * 0.009;
+      lastPointerX = e.touches[0].clientX;
+      lastPointerY = e.touches[0].clientY;
+    }, { passive: true });
+    canvas.addEventListener('touchend', () => { isDragging = false; });
+
+    // Spherical Harmonic Y_l^m Probability Density Sampling for s, p, d, f Orbitals
+    function setOrbitalTarget(el) {
+      currentBlock = el.orbType;
+      const [r, g, b] = BLOCK_COLORS[el.block].rgb.split(',').map(v => parseInt(v.trim(), 10));
+      targetColorRGB = { r, g, b };
+
+      const scale = 68 + Math.min(el.orbN, 7) * 5.2;
+      const type = el.orbType;
+      const occ = el.orbCount;
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const p = particles[i];
+        const phi = p.seed1 * Math.PI * 2;
+        const cosTheta = 2 * p.seed2 - 1;
+        const sinTheta = Math.sqrt(Math.max(0, 1 - cosTheta * cosTheta));
+        const radial = Math.pow(p.seed3, 0.48);
+
+        // Unit direction vector on sphere
+        const ux = sinTheta * Math.cos(phi);
+        const uy = cosTheta;
+        const uz = sinTheta * Math.sin(phi);
+
+        let x = 0, y = 0, z = 0;
+
+        if (type === 's') {
+          // l=0: Concentric spherical probability shells with radial nodes for 1s..7s
+          const nShells = Math.min(el.orbN, 4);
+          const shellIdx = i % nShells;
+          const shellRatio = nShells === 1 ? 1.0 : (0.36 + (0.64 * (shellIdx + 1)) / nShells);
+          const rad = scale * 0.88 * radial * shellRatio;
+          x = rad * ux;
+          y = rad * uy;
+          z = rad * uz;
+        }
+        else if (type === 'p') {
+          // l=1: Orthogonal dumbbell lobes (px, py, pz) with clear nodal plane at origin
+          const axis = (occ - 1) % 3; // 0: px, 1: py, 2: pz
+          const sign = (i % 2 === 0) ? 1 : -1;
+          // Angular lobe envelope |cos(alpha)|^1.5 + nodal offset
+          const lobeDist = scale * 0.68 * radial;
+          const lobeSpread = scale * 0.36 * Math.sin(radial * Math.PI);
+
+          const a = sign * (13 + lobeDist);
+          const b1 = lobeSpread * Math.cos(phi) * sinTheta;
+          const b2 = lobeSpread * Math.sin(phi) * sinTheta;
+
+          if (axis === 0) { x = a; y = b1; z = b2; }
+          else if (axis === 1) { x = b1; y = a; z = b2; }
+          else { x = b1; y = b2; z = a; }
+        }
+        else if (type === 'd') {
+          // l=2: Four-lobe cloverleaf (dxy, dyz, dxz, dx2-y2) & double-lobe + torus ring (dz2)
+          const dSub = (occ - 1) % 5;
+
+          if (dSub === 4) {
+            // dz2: Y_2^0 ~ (3*cos^2(theta) - 1) -> axial lobes + equatorial torus
+            if (i % 3 === 0) {
+              const ringR = scale * 0.68 + (radial - 0.5) * 18;
+              const ringH = (p.seed2 - 0.5) * 15;
+              x = ringR * Math.cos(phi);
+              y = ringH;
+              z = ringR * Math.sin(phi);
+            } else {
+              const sign = (i % 2 === 0) ? 1 : -1;
+              const dist = sign * (14 + scale * 0.70 * radial);
+              const spread = scale * 0.27 * Math.sin(radial * Math.PI);
+              x = spread * Math.cos(phi);
+              y = dist;
+              z = spread * Math.sin(phi);
+            }
+          } else {
+            // 4-lobe cloverleaf harmonics
+            const quadrant = i % 4;
+            const baseAngle = (quadrant * Math.PI) / 2 + (dSub === 3 ? 0 : Math.PI / 4);
+            const lobeR = scale * 0.88 * radial;
+            const thickness = scale * 0.21 * Math.sin(radial * Math.PI);
+            const jitterAngle = baseAngle + (p.seed2 - 0.5) * 0.38;
+
+            const c1 = lobeR * Math.cos(jitterAngle);
+            const c2 = lobeR * Math.sin(jitterAngle);
+            const c3 = thickness * Math.cos(phi);
+
+            if (dSub === 0 || dSub === 3) { x = c1; y = c2; z = c3; }
+            else if (dSub === 1) { x = c3; y = c1; z = c2; }
+            else { x = c1; y = c3; z = c2; }
+          }
+        }
+        else {
+          // l=3: f-orbitals (occupancy 1..14) -> 8-lobe octupolar & 6-lobe rosette harmonics
+          const fVariant = (occ - 1) % 7;
+          if (fVariant % 2 === 0) {
+            // 8-lobe octant geometry (f_xyz / f_z(x2-y2))
+            const sx = (i & 1) ? 1 : -1;
+            const sy = (i & 2) ? 1 : -1;
+            const sz = (i & 4) ? 1 : -1;
+            const dist = scale * 0.56 * radial;
+            const spread = scale * 0.20 * Math.sin(radial * Math.PI);
+            x = sx * (11 + dist) + spread * Math.cos(phi);
+            y = sy * (11 + dist) + spread * Math.sin(phi);
+            z = sz * (11 + dist) + spread * cosTheta;
+          } else {
+            // 6-lobe hexagonal rosette geometry (f_x(x2-3y2) / f_y(3x2-y2))
+            const lobeIdx = i % 6;
+            const angle = (lobeIdx * Math.PI) / 3 + (p.seed2 - 0.5) * 0.32;
+            const elev = (lobeIdx % 2 === 0 ? 1 : -1) * 0.46;
+            const dist = scale * 0.86 * radial;
+            const spread = scale * 0.21 * Math.sin(radial * Math.PI);
+            x = dist * Math.cos(angle) + spread * Math.cos(phi);
+            y = dist * elev + spread * Math.sin(phi);
+            z = dist * Math.sin(angle) + spread * cosTheta;
+          }
+        }
+
+        p.tx = x;
+        p.ty = y;
+        p.tz = z;
+      }
+    }
+
+    // Unified requestAnimationFrame Loop (handles both 60fps orbital rendering & delta playback timer)
+    function mainAnimationLoop(timestamp) {
+      if (lastFrameTime === null) lastFrameTime = timestamp;
+      const dt = Math.min(100, timestamp - lastFrameTime);
+      lastFrameTime = timestamp;
+
+      // Advance live element build via single RAF delta timer
+      if (isPlaying) {
+        playAccumulatorMs += dt * playbackSpeed;
+        const stepThresholdMs = 950;
+        if (playAccumulatorMs >= stepThresholdMs) {
+          playAccumulatorMs %= stepThresholdMs;
+          if (activeZ < 118) {
+            selectElement(activeZ + 1);
+          } else {
+            pausePlay();
+          }
+        }
+      }
+
+      const t = timestamp * 0.001;
+
+      // Smoothly interpolate active RGB color
+      currentColorRGB.r += (targetColorRGB.r - currentColorRGB.r) * 0.09;
+      currentColorRGB.g += (targetColorRGB.g - currentColorRGB.g) * 0.09;
+      currentColorRGB.b += (targetColorRGB.b - currentColorRGB.b) * 0.09;
+
+      const r = Math.round(currentColorRGB.r);
+      const g = Math.round(currentColorRGB.g);
+      const b = Math.round(currentColorRGB.b);
+
+      ctx.clearRect(0, 0, canvasW, canvasH);
+
+      if (!isDragging) {
+        rotY += autoSpinY;
+      }
+
+      const cx = canvasW * 0.5;
+      const cy = canvasH * 0.5;
+      const fov = 420;
+
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+
+      // 1. Soft Volumetric Nebula Halo Behind Nucleus
+      const pulse = 1 + Math.sin(t * 2.4) * 0.05;
+      const outerHalo = ctx.createRadialGradient(cx, cy, 4, cx, cy, 140 * pulse);
+      outerHalo.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.28)`);
+      outerHalo.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.09)`);
+      outerHalo.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+      ctx.fillStyle = outerHalo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 140 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Subtle 3D Orbital Axes Reference Hairlines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
+      ctx.lineWidth = 1;
+      const axisLen = 108;
+      const axes = [
+        [[-axisLen, 0, 0], [axisLen, 0, 0]],
+        [[0, -axisLen, 0], [0, axisLen, 0]],
+        [[0, 0, -axisLen], [0, 0, axisLen]]
+      ];
+      for (const [p1, p2] of axes) {
+        const a1 = project3D(p1[0], p1[1], p1[2], cosX, sinX, cosY, sinY, fov, cx, cy);
+        const a2 = project3D(p2[0], p2[1], p2[2], cosX, sinX, cosY, sinY, fov, cx, cy);
+        ctx.beginPath();
+        ctx.moveTo(a1.px, a1.py);
+        ctx.lineTo(a2.px, a2.py);
+        ctx.stroke();
+      }
+
+      // 3. Render ~1,600 Volumetric Probability Particles using Pre-Rendered Glow Sprites
+      ctx.globalCompositeOperation = 'lighter';
+      const sprite = GLOW_SPRITES[currentBlock] || GLOW_SPRITES.p;
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const p = particles[i];
+
+        // Smooth 3D morph interpolation
+        p.x += (p.tx - p.x) * 0.10;
+        p.y += (p.ty - p.y) * 0.10;
+        p.z += (p.tz - p.z) * 0.10;
+
+        // Quantum harmonic shimmer
+        const jitterX = Math.sin(t * 2.2 + p.phase) * 1.35;
+        const jitterY = Math.cos(t * 1.9 + p.phase * 1.3) * 1.35;
+        const jitterZ = Math.sin(t * 2.5 + p.phase * 0.7) * 1.35;
+
+        const proj = project3D(
+          p.x + jitterX,
+          p.y + jitterY,
+          p.z + jitterZ,
+          cosX, sinX, cosY, sinY, fov, cx, cy
+        );
+
+        const depthAlpha = Math.max(0.10, Math.min(0.92, proj.scale * 0.85)) * p.alpha;
+        const drawSize = (p.isSoftPuff ? p.size * 5.2 : p.size * 2.3) * proj.scale;
+
+        ctx.globalAlpha = p.isSoftPuff ? depthAlpha * 0.28 : depthAlpha * 0.65;
+        ctx.drawImage(sprite, proj.px - drawSize * 0.5, proj.py - drawSize * 0.5, drawSize, drawSize);
+      }
+
+      ctx.globalAlpha = 1.0;
+
+      // 4. Luminous Atomic Nucleus Core at Origin (0, 0, 0)
+      const coreGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 22);
+      coreGlow.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+      coreGlow.addColorStop(0.22, `rgba(${Math.min(255, r + 60)}, ${Math.min(255, g + 60)}, ${Math.min(255, b + 60)}, 0.78)`);
+      coreGlow.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+      ctx.fillStyle = coreGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalCompositeOperation = 'source-over';
+      requestAnimationFrame(mainAnimationLoop);
+    }
+
+    function project3D(x, y, z, cosX, sinX, cosY, sinY, fov, cx, cy) {
+      const x1 = x * cosY - z * sinY;
+      const z1 = z * cosY + x * sinY;
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = z1 * cosX + y * sinX;
+
+      const scale = fov / (fov + z2 + 120);
+      return {
+        px: cx + x1 * scale,
+        py: cy + y2 * scale,
+        scale
+      };
+    }
+
+    // =========================================================================
+    // 7. INITIALIZE ON WINDOW LOAD
+    // =========================================================================
+
+    window.onload = function () {
+      resizeCanvas();
+      buildPeriodicTable();
+      selectElement(13); // Start on Aluminium (13)
+      particles.forEach((p) => {
+        p.x = p.tx;
+        p.y = p.ty;
+        p.z = p.tz;
+      });
+      requestAnimationFrame(mainAnimationLoop);
+    };
+  </script>
+</body>
+</html>
