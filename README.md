@@ -21,7 +21,7 @@ Feature descriptions reflect the intended presentation. They do not certify that
 The intended entry point is:
 
 ```text
-index.html
+Live Periodic Table & Atomic Orbital Presentation.html
 ```
 
 
